@@ -5,6 +5,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import Header from "../components/Header";
 import { API_URL } from '@/lib/api';
+import { takeLoginRedirect } from '@/lib/loginRedirect';
 import '../styles/mobile.css';
 
 const FacebookLogin = dynamic(() => import("../components/FacebookLogin"), {
@@ -38,7 +39,7 @@ function LoginContent() {
       if (res.ok) {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
-        router.push("/");
+        router.push(takeLoginRedirect() ?? '/');
       } else {
         setError(data.message || "Erreur de connexion Facebook");
       }
@@ -58,7 +59,7 @@ function LoginContent() {
       if (res.ok) {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
-        router.push("/");
+        router.push(takeLoginRedirect() ?? '/');
       } else {
         setError(data.message || "Erreur de connexion Google");
       }
@@ -93,7 +94,7 @@ function LoginContent() {
       if (res.ok) {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
-        router.push(data.user.role === 'admin' ? '/admin' : '/');
+        router.push(takeLoginRedirect() ?? (data.user.role === 'admin' ? '/admin' : '/'));
       } else {
         setError(data.error);
       }

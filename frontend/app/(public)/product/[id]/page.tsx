@@ -5,7 +5,10 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import ProductReviews from '../../../components/ProductReviews';
 import StarRating from '../../../components/StarRating';
+import QuantitySelector from '../../../components/QuantitySelector';
+import { useCart } from '../../../context/CartContext';
 import { useFavorites } from '../../../context/FavoritesContext';
+import { MAX_QUANTITY } from '@/lib/cart';
 
 interface Subcategory {
   _id: string;
@@ -92,7 +95,12 @@ const styles = `
   .pd-btn-primary:hover { color: white; transform: translateY(-2px); box-shadow: 0 12px 28px rgba(236, 72, 153, .4); }
   .pd-btn-fav { width: 100%; margin-bottom: 28px; }
   .pd-btn-fav i { font-size: 18px; }
-  .pd-btn-fav.pd-active, .pd-btn-fav.pd-active:hover { background: #fdf2f8; border-color: #f9a8d4; color: #db2777; box-shadow: none; }
+  .pd-btn-fav, .pd-btn-fav:hover { background: #fdf2f8; border-color: #f9a8d4; color: #db2777; box-shadow: none; }
+  .pd-buy { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .pd-btn-cart { flex: 1; padding: 16px 12px; }
+  button.pd-chip { cursor: pointer; }
+  .pd-chip-active { background: #ec4899; border-color: #ec4899; color: white; }
+  .pd-flavor-error { color: #dc2626; font-size: 13px; font-weight: 600; margin: -14px 0 20px; }
 
   .pd-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .pd-feature { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px; text-align: center; background: white; border: 1px solid #f1f5f9; border-radius: 16px; }
@@ -127,7 +135,11 @@ export default function ProductPage() {
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [quantity, setQuantity] = useState(1);
+  const [selectedFlavor, setSelectedFlavor] = useState('');
+  const [flavorError, setFlavorError] = useState(false);
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
+  const { addToCart } = useCart();
 
   useEffect(() => {
     fetch(`${API_URL}/products/${params.id}`)
@@ -205,6 +217,16 @@ export default function ProductPage() {
   const finalPrice = getFinalPrice(product);
   const inStock = (product.stock ?? 0) > 0;
   const favorite = isFavorite(product._id);
+  const hasFlavors = (product.flavors?.length ?? 0) > 0;
+
+  const handleAddToCart = () => {
+    if (hasFlavors && !selectedFlavor) {
+      setFlavorError(true);
+      return;
+    }
+    addToCart(product, quantity, selectedFlavor || undefined);
+    setQuantity(1);
+  };
 
   return (
     <>
@@ -286,23 +308,40 @@ export default function ProductPage() {
 
                 {product.flavors && product.flavors.length > 0 && (
                   <>
-                    <div className="pd-label">Goûts disponibles</div>
-                    <div className="pd-chips">
+                    <div className="pd-label">Choisissez votre goût</div>
+                    <div className="pd-chips" role="group" aria-label="Goûts">
                       {product.flavors.map(flavor => (
-                        <span key={flavor._id} className="pd-chip">
+                        <button
+                          key={flavor._id}
+                          type="button"
+                          aria-pressed={selectedFlavor === flavor.name}
+                          className={`pd-chip ${selectedFlavor === flavor.name ? 'pd-chip-active' : ''}`}
+                          onClick={() => { setSelectedFlavor(flavor.name); setFlavorError(false); }}
+                        >
                           {flavor.color && <span className="pd-swatch" style={{ background: flavor.color }}></span>}
                           {flavor.name}
-                        </span>
+                        </button>
                       ))}
                     </div>
+                    {flavorError && <p role="alert" className="pd-flavor-error">Veuillez choisir un goût</p>}
                   </>
+                )}
+
+                {/* Panier */}
+                {inStock && (
+                  <div className="pd-buy">
+                    <QuantitySelector value={quantity} max={Math.min(product.stock ?? 0, MAX_QUANTITY)} onChange={setQuantity} size={44} />
+                    <button type="button" onClick={handleAddToCart} className="pd-btn-primary pd-btn-cart">
+                      <i className="fas fa-shopping-basket"></i> Ajouter au panier
+                    </button>
+                  </div>
                 )}
 
                 {/* Favoris */}
                 <button
                   type="button"
                   onClick={() => (favorite ? removeFavorite(product._id) : addFavorite(product._id))}
-                  className={`pd-btn-primary pd-btn-fav ${favorite ? 'pd-active' : ''}`}
+                  className="pd-btn-primary pd-btn-fav"
                 >
                   <i className={favorite ? 'fas fa-heart' : 'far fa-heart'}></i>
                   {favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}

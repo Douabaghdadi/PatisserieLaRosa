@@ -112,15 +112,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Copy nginx.conf to server
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "nginx.conf"
-          target: "/opt/larosa/"
-      
       - name: Deploy to server via SSH
         uses: appleboy/ssh-action@v1.0.0
         with:
@@ -129,10 +120,10 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd /opt/larosa
+            # La config nginx du serveur (HTTPS / certbot) n'est volontairement pas écrasée ici
             docker compose pull
             docker compose down
             docker compose up -d
-            sudo cp /opt/larosa/nginx.conf /etc/nginx/sites-available/patisserielarosa.tn
             echo 'client_max_body_size 20M;' | sudo tee /etc/nginx/conf.d/upload-size.conf > /dev/null
             sudo nginx -t && sudo systemctl reload nginx
             docker system prune -f

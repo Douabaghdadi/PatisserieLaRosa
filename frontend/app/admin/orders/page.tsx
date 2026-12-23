@@ -5,11 +5,15 @@ import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 import Link from "next/link";
 import { API_URL, getImageUrl } from '@/lib/api';
+import { getOrderItemName } from '@/lib/cart';
+import { escapeHtml } from '@/lib/html';
 
 interface OrderItem {
   product?: {
     name?: string;
   };
+  name?: string;
+  flavor?: string;
   price: number;
   quantity: number;
 }
@@ -68,6 +72,9 @@ function OrdersContent() {
           const updatedOrder = await response.json();
           setSelectedOrder(updatedOrder);
         }
+      } else {
+        const data = await response.json();
+        alert(data.error || "Impossible de modifier le statut");
       }
     } catch (error) {
       console.error("Erreur lors de la mise à jour du statut:", error);
@@ -342,7 +349,7 @@ function OrdersContent() {
                 <div className="card" style={{ background: "linear-gradient(135deg, #10b981 0%, #059669 100%)", color: "white" }}>
                   <div className="card-body">
                     <h4 className="font-weight-normal mb-3">Revenu Total<i className="mdi mdi-cash-multiple float-right" style={{ fontSize: "24px", opacity: 0.8 }}></i></h4>
-                    <h2 className="mb-0">{stats.totalRevenue.toFixed(2)} TND</h2>
+                    <h2 className="mb-0">{stats.totalRevenue.toFixed(3)} TND</h2>
                   </div>
                 </div>
               </div>
@@ -446,7 +453,7 @@ function OrdersContent() {
                                 <div>{new Date(order.createdAt).toLocaleDateString('fr-FR')}<br /><small className="text-muted">{new Date(order.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small></div>
                               </td>
                               <td><span style={{ background: "#f1f5f9", padding: "4px 12px", borderRadius: "50px", fontSize: "0.85rem", fontWeight: 600 }}>{order.items?.length || 0} article{order.items?.length > 1 ? 's' : ''}</span></td>
-                              <td style={{ fontWeight: 700, color: "#10b981" }}>{order.totalAmount.toFixed(2)} TND</td>
+                              <td style={{ fontWeight: 700, color: "#10b981" }}>{order.totalAmount.toFixed(3)} TND</td>
                               <td>{getPaymentBadge(order.paymentMethod)}</td>
                               <td>{getStatusBadge(order.status)}</td>
                               <td>
@@ -699,18 +706,18 @@ function OrdersContent() {
                           <td>
                             <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
                               {item.product?.image ? (
-                                <img src={item.product.image} alt={item.product?.name} className="product-img" />
+                                <img src={getImageUrl(item.product.image)} alt={item.product?.name} className="product-img" />
                               ) : (
                                 <div style={{ width: "60px", height: "60px", borderRadius: "12px", background: "#f1f5f9", display: "flex", alignItems: "center", justifyContent: "center" }}>
                                   <i className="mdi mdi-image-off" style={{ color: "#94a3b8", fontSize: "1.5rem" }}></i>
                                 </div>
                               )}
-                              <span className="product-name">{item.product?.name || "Produit supprimé"}</span>
+                              <span className="product-name">{getOrderItemName(item)}</span>
                             </div>
                           </td>
-                          <td style={{ fontWeight: 600, color: "#475569" }}>{item.price.toFixed(2)} TND</td>
+                          <td style={{ fontWeight: 600, color: "#475569" }}>{item.price.toFixed(3)} TND</td>
                           <td><span className="qty-badge">{item.quantity}</span></td>
-                          <td className="price-cell">{(item.price * item.quantity).toFixed(2)} TND</td>
+                          <td className="price-cell">{(item.price * item.quantity).toFixed(3)} TND</td>
                         </tr>
                       ))}
                     </tbody>
@@ -720,7 +727,7 @@ function OrdersContent() {
                 {/* Total */}
                 <div className="total-row">
                   <span className="total-label"><i className="mdi mdi-calculator me-2"></i>Total de la commande</span>
-                  <span className="total-value">{selectedOrder.totalAmount.toFixed(2)} TND</span>
+                  <span className="total-value">{selectedOrder.totalAmount.toFixed(3)} TND</span>
                 </div>
 
                 {/* Bouton télécharger bon de livraison */}
@@ -787,12 +794,12 @@ function OrdersContent() {
                             <div class="info-grid">
                               <div class="info-box">
                                 <div class="section-title">Client</div>
-                                <div class="info-value" style="font-size: 16px; margin-bottom: 8px;">${selectedOrder.shippingAddress.fullName}</div>
+                                <div class="info-value" style="font-size: 16px; margin-bottom: 8px;">${escapeHtml(selectedOrder.shippingAddress.fullName)}</div>
                                 <div class="info-label">Adresse</div>
-                                <div class="info-value">${selectedOrder.shippingAddress.address}</div>
-                                <div class="info-value">${selectedOrder.shippingAddress.postalCode} ${selectedOrder.shippingAddress.city}</div>
+                                <div class="info-value">${escapeHtml(selectedOrder.shippingAddress.address)}</div>
+                                <div class="info-value">${escapeHtml(selectedOrder.shippingAddress.postalCode)} ${escapeHtml(selectedOrder.shippingAddress.city)}</div>
                                 <div class="info-label" style="margin-top: 8px;">Téléphone</div>
-                                <div class="info-value">${selectedOrder.shippingAddress.phone}</div>
+                                <div class="info-value">${escapeHtml(selectedOrder.shippingAddress.phone)}</div>
                               </div>
                               
                               <div class="info-box">
@@ -820,10 +827,10 @@ function OrdersContent() {
                                 <tbody>
                                   ${selectedOrder.items.map((item: OrderItem) => `
                                     <tr>
-                                      <td class="product-name">${item.product?.name || 'Produit'}</td>
-                                      <td>${item.price.toFixed(2)} TND</td>
+                                      <td class="product-name">${escapeHtml(getOrderItemName(item))}</td>
+                                      <td>${item.price.toFixed(3)} TND</td>
                                       <td style="text-align: center;"><span class="qty">${item.quantity}</span></td>
-                                      <td style="text-align: right;" class="price">${(item.price * item.quantity).toFixed(2)} TND</td>
+                                      <td style="text-align: right;" class="price">${(item.price * item.quantity).toFixed(3)} TND</td>
                                     </tr>
                                   `).join('')}
                                 </tbody>
@@ -833,7 +840,7 @@ function OrdersContent() {
                             <div class="total-section">
                               <div class="total-box">
                                 <div class="total-label">Total à payer</div>
-                                <div class="total-value">${selectedOrder.totalAmount.toFixed(2)} TND</div>
+                                <div class="total-value">${selectedOrder.totalAmount.toFixed(3)} TND</div>
                               </div>
                             </div>
                             
@@ -880,15 +887,15 @@ function OrdersContent() {
                               <div class="info-grid">
                                 <div class="info-box">
                                   <div class="section-title">Informations Client</div>
-                                  <div style="margin-bottom: 8px;"><div class="info-label">Nom</div><div class="info-value">${selectedOrder.user?.name || 'N/A'}</div></div>
-                                  <div style="margin-bottom: 8px;"><div class="info-label">Email</div><div class="info-value">${selectedOrder.user?.email || 'N/A'}</div></div>
-                                  <div><div class="info-label">Téléphone</div><div class="info-value">${selectedOrder.shippingAddress?.phone || 'N/A'}</div></div>
+                                  <div style="margin-bottom: 8px;"><div class="info-label">Nom</div><div class="info-value">${escapeHtml(selectedOrder.user?.name || 'N/A')}</div></div>
+                                  <div style="margin-bottom: 8px;"><div class="info-label">Email</div><div class="info-value">${escapeHtml(selectedOrder.user?.email || 'N/A')}</div></div>
+                                  <div><div class="info-label">Téléphone</div><div class="info-value">${escapeHtml(selectedOrder.shippingAddress?.phone || 'N/A')}</div></div>
                                 </div>
                                 <div class="info-box">
                                   <div class="section-title">Adresse de Livraison</div>
-                                  <div class="info-value" style="font-size: 16px; margin-bottom: 8px;">${selectedOrder.shippingAddress?.fullName || ''}</div>
-                                  <div class="info-value">${selectedOrder.shippingAddress?.address || ''}</div>
-                                  <div class="info-value">${selectedOrder.shippingAddress?.city || ''}, ${selectedOrder.shippingAddress?.postalCode || ''}</div>
+                                  <div class="info-value" style="font-size: 16px; margin-bottom: 8px;">${escapeHtml(selectedOrder.shippingAddress?.fullName || '')}</div>
+                                  <div class="info-value">${escapeHtml(selectedOrder.shippingAddress?.address || '')}</div>
+                                  <div class="info-value">${escapeHtml(selectedOrder.shippingAddress?.city || '')}, ${escapeHtml(selectedOrder.shippingAddress?.postalCode || '')}</div>
                                 </div>
                               </div>
                             </div>
@@ -907,10 +914,10 @@ function OrdersContent() {
                                 <tbody>
                                   ${selectedOrder.items?.map((item: any) => `
                                     <tr>
-                                      <td class="product-name">${item.product?.name || 'Produit'}</td>
-                                      <td>${item.price.toFixed(2)} TND</td>
+                                      <td class="product-name">${escapeHtml(getOrderItemName(item))}</td>
+                                      <td>${item.price.toFixed(3)} TND</td>
                                       <td style="text-align: center;"><span class="qty">${item.quantity}</span></td>
-                                      <td style="text-align: right;" class="price">${(item.price * item.quantity).toFixed(2)} TND</td>
+                                      <td style="text-align: right;" class="price">${(item.price * item.quantity).toFixed(3)} TND</td>
                                     </tr>
                                   `).join('')}
                                 </tbody>
@@ -920,7 +927,7 @@ function OrdersContent() {
                             <div class="total-section">
                               <div class="total-box">
                                 <div class="total-label">Total à payer</div>
-                                <div class="total-value">${selectedOrder.totalAmount.toFixed(2)} TND</div>
+                                <div class="total-value">${selectedOrder.totalAmount.toFixed(3)} TND</div>
                               </div>
                             </div>
                             

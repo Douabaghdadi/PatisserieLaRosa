@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Header from "../components/Header";
 import { API_URL } from '@/lib/api';
+import { takeLoginRedirect } from '@/lib/loginRedirect';
 import '../styles/mobile.css';
 
 export default function RegisterPage() {
@@ -39,7 +40,7 @@ export default function RegisterPage() {
       if (res.ok) {
         localStorage.setItem("token", data.token);
         localStorage.setItem("user", JSON.stringify(data.user));
-        router.push(data.user.role === 'admin' ? '/admin' : '/');
+        router.push(takeLoginRedirect() ?? (data.user.role === 'admin' ? '/admin' : '/'));
       } else {
         setError(data.error);
       }

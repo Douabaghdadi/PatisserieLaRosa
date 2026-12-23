@@ -2,8 +2,8 @@
 import { API_URL, getImageUrl } from '@/lib/api';
 import { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { useCart } from '../context/CartContext';
 import { useFavorites } from '../context/FavoritesContext';
+import AddToCartButton from '../components/AddToCartButton';
 
 interface Product {
   _id: string;
@@ -23,11 +23,9 @@ export default function PromoSection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [debugInfo, setDebugInfo] = useState<string>('');
-  const [quantities, setQuantities] = useState<{ [key: string]: number }>({});
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [macaronsSubcategoryId, setMacaronsSubcategoryId] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { addToCart } = useCart();
   const { favorites, addFavorite, removeFavorite } = useFavorites();
 
   useEffect(() => {
@@ -70,12 +68,6 @@ export default function PromoSection() {
         setDebugInfo(`Total: ${data.length}, En promo: ${productsWithDiscount.length}`);
         setPromoProducts(productsWithDiscount);
         
-        // Initialiser les quantités
-        const initialQuantities: { [key: string]: number } = {};
-        productsWithDiscount.forEach((p: Product) => {
-          initialQuantities[p._id] = 1;
-        });
-        setQuantities(initialQuantities);
         setLoading(false);
       })
       .catch(err => {
@@ -113,27 +105,6 @@ export default function PromoSection() {
   if (promoProducts.length === 0) {
     return null; // Ne rien afficher si pas de promotions
   }
-
-  const handleQuantityChange = (productId: string, delta: number) => {
-    setQuantities(prev => ({
-      ...prev,
-      [productId]: Math.max(1, (prev[productId] || 1) + delta)
-    }));
-  };
-
-  const handleAddToCart = (product: Product) => {
-    const discountedPrice = product.discount 
-      ? product.price * (1 - product.discount / 100) 
-      : product.price;
-    
-    addToCart({
-      _id: product._id,
-      name: product.name,
-      price: discountedPrice,
-      image: product.image || '/img/product-placeholder.jpg',
-      quantity: quantities[product._id] || 1
-    });
-  };
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
@@ -518,36 +489,8 @@ export default function PromoSection() {
                           </span>
                         </div>
 
-                        {/* Bouton Voir le produit */}
-                        <Link 
-                          href={`/product/${product._id}`}
-                          style={{
-                            width: '100%',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: '8px',
-                            textDecoration: 'none',
-                            border: 'none',
-                            background: product.stock > 0 
-                              ? 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)' 
-                              : '#cbd5e1',
-                            color: 'white',
-                            borderRadius: '8px',
-                            padding: '10px 12px',
-                            cursor: product.stock > 0 ? 'pointer' : 'not-allowed',
-                            fontSize: '12px',
-                            fontWeight: '700',
-                            boxShadow: product.stock > 0 
-                              ? '0 4px 12px rgba(220, 38, 38, 0.3)' 
-                              : 'none',
-                            transition: 'all 0.2s ease',
-                            pointerEvents: product.stock === 0 ? 'none' : 'auto'
-                          }}
-                        >
-                          <i className="fas fa-eye" style={{ fontSize: '11px' }}></i>
-                          Voir le produit
-                        </Link>
+                        {/* Bouton panier */}
+                        <AddToCartButton product={product} />
                       </div>
                     </div>
                   );

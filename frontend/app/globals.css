@@ -1150,3 +1150,44 @@ html, body {
     margin-top: 0px !important;
   }
 }
+
+/* Bouton "Ajouter au panier" des cartes produit */
+.atc-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+  transition: all 0.2s;
+}
+.atc-btn:hover { color: white; filter: brightness(1.05); }
+.atc-btn.atc-outline {
+  border-color: #ec4899;
+  border-radius: 0;
+  background: transparent;
+  color: #ec4899;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  box-shadow: none;
+}
+.atc-btn.atc-outline:hover { background: #ec4899; color: white; }
+.atc-btn:disabled,
+.atc-btn.atc-outline:disabled {
+  border-color: transparent;
+  background: #cbd5e1;
+  color: white;
+  box-shadow: none;
+  cursor: not-allowed;
+}

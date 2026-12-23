@@ -3,6 +3,7 @@ import { API_URL, getImageUrl } from '@/lib/api';
 import { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useFavorites } from '../../context/FavoritesContext';
+import AddToCartButton from '../../components/AddToCartButton';
 
 interface Brand {
   _id: string;
@@ -387,29 +388,7 @@ export default function PromotionsPage() {
                             <span style={{ fontSize: '22px', fontWeight: '800', color: '#16a34a' }}>{finalPrice.toFixed(3)}</span>
                             <span style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>DT</span>
                           </div>
-                          <Link 
-                            href={`/product/${product._id}`}
-                            style={{
-                              width: '100%',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: '8px',
-                              textDecoration: 'none',
-                              border: 'none',
-                              background: (product.stock ?? 0) > 0 ? 'linear-gradient(135deg, #ec4899 0%, #db2777 100%)' : '#cbd5e1',
-                              color: 'white',
-                              borderRadius: '10px',
-                              padding: '12px 15px',
-                              cursor: (product.stock ?? 0) > 0 ? 'pointer' : 'not-allowed',
-                              fontSize: '13px',
-                              fontWeight: '700',
-                              boxShadow: (product.stock ?? 0) > 0 ? '0 4px 12px rgba(220, 38, 38, 0.3)' : 'none',
-                              pointerEvents: (product.stock ?? 0) === 0 ? 'none' : 'auto'
-                            }}
-                          >
-                            <i className="fas fa-eye"></i> Voir le produit
-                          </Link>
+                          <AddToCartButton product={product} />
                         </div>
                       </div>
                     </div>

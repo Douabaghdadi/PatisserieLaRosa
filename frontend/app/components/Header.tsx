@@ -5,6 +5,8 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useFavorites } from '../context/FavoritesContext';
+import { useCart } from '../context/CartContext';
+import CartSidebar from './CartSidebar';
 import '../styles/mobile.css';
 
 interface User {
@@ -66,6 +68,7 @@ export default function Header() {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
   const { favoritesCount } = useFavorites();
+  const { cartCount, setShowCartSidebar } = useCart();
 
   const toggleCategoryExpansion = (categoryId: string) => {
     const newExpanded = new Set(expandedCategories);
@@ -140,6 +143,7 @@ export default function Header() {
 
   return (
     <>
+    <CartSidebar />
     <header style={{
       position: 'fixed',
       top: 0,
@@ -579,6 +583,40 @@ export default function Header() {
                   fontWeight: '600'
                 }}>
                   {favoritesCount}
+                </span>
+              )}
+            </button>
+
+            {/* Panier */}
+            <button
+              onClick={() => setShowCartSidebar(true)}
+              aria-label={`Panier (${cartCount})`}
+              style={{
+                position: 'relative',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                padding: 0
+              }}
+            >
+              <i className="fas fa-shopping-basket" style={{ color: '#1a1a1a', fontSize: '16px' }}></i>
+              {cartCount > 0 && (
+                <span style={{
+                  position: 'absolute',
+                  top: '-8px',
+                  right: '-8px',
+                  background: '#ec4899',
+                  color: 'white',
+                  borderRadius: '50%',
+                  width: '18px',
+                  height: '18px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '10px',
+                  fontWeight: '600'
+                }}>
+                  {cartCount}
                 </span>
               )}
             </button>

@@ -9,6 +9,7 @@ import QualitySection from '../components/QualitySection';
 import AnimatedSectionTitle from '../components/AnimatedSectionTitle';
 import { API_URL, getImageUrl } from '@/lib/api';
 import '../styles/mobile.css';
+import AddToCartButton from '../components/AddToCartButton';
 
 interface Product {
   _id: string;
@@ -460,27 +461,8 @@ export default function Home() {
                               <span style={{ fontSize: '13px', color: '#999', fontWeight: '400' }}>DT</span>
                             </div>
                             
-                            {/* Bouton Voir simple */}
-                            <Link href={`/product/${product._id}`}  style={{
-                              width: '100%', border: '1px solid #ec4899', background: (product.stock ?? 0) > 0 ? 'transparent' : '#e8e8e8',
-                              color: (product.stock ?? 0) > 0 ? '#ec4899' : '#999', borderRadius: '0', padding: '12px', cursor: (product.stock ?? 0) > 0 ? 'pointer' : 'not-allowed',
-                              fontSize: '12px', fontWeight: '600', display: 'block', textAlign: 'center', textDecoration: 'none',
-                              letterSpacing: '1px', textTransform: 'uppercase', transition: 'all 0.3s'
-                            }}
-                            onMouseEnter={(e) => {
-                              if ((product.stock ?? 0) > 0) {
-                                e.currentTarget.style.background = '#ec4899';
-                                e.currentTarget.style.color = 'white';
-                              }
-                            }}
-                            onMouseLeave={(e) => {
-                              if ((product.stock ?? 0) > 0) {
-                                e.currentTarget.style.background = 'transparent';
-                                e.currentTarget.style.color = '#ec4899';
-                              }
-                            }}>
-                              Voir les détails
-                            </Link>
+                            {/* Bouton panier */}
+                            <AddToCartButton product={product} outline />
                           </div>
                         </div>
                       );
@@ -629,27 +611,8 @@ export default function Home() {
                               <span style={{ fontSize: '13px', color: '#999', fontWeight: '400' }}>DT</span>
                             </div>
                             
-                            {/* Bouton Voir simple */}
-                            <Link href={`/product/${product._id}`}  style={{
-                              width: '100%', border: '1px solid #ec4899', background: (product.stock ?? 0) > 0 ? 'transparent' : '#e8e8e8',
-                              color: (product.stock ?? 0) > 0 ? '#ec4899' : '#999', borderRadius: '0', padding: '12px', cursor: (product.stock ?? 0) > 0 ? 'pointer' : 'not-allowed',
-                              fontSize: '12px', fontWeight: '600', display: 'block', textAlign: 'center', textDecoration: 'none',
-                              letterSpacing: '1px', textTransform: 'uppercase', transition: 'all 0.3s'
-                            }}
-                            onMouseEnter={(e) => {
-                              if ((product.stock ?? 0) > 0) {
-                                e.currentTarget.style.background = '#ec4899';
-                                e.currentTarget.style.color = 'white';
-                              }
-                            }}
-                            onMouseLeave={(e) => {
-                              if ((product.stock ?? 0) > 0) {
-                                e.currentTarget.style.background = 'transparent';
-                                e.currentTarget.style.color = '#ec4899';
-                              }
-                            }}>
-                              Voir les détails
-                            </Link>
+                            {/* Bouton panier */}
+                            <AddToCartButton product={product} outline />
                           </div>
                         </div>
                       );
@@ -797,27 +760,8 @@ export default function Home() {
                               <span style={{ fontSize: '13px', color: '#999', fontWeight: '400' }}>DT</span>
                             </div>
                             
-                            {/* Bouton Voir simple */}
-                            <Link href={`/product/${product._id}`}  style={{
-                              width: '100%', border: '1px solid #ec4899', background: (product.stock ?? 0) > 0 ? 'transparent' : '#e8e8e8',
-                              color: (product.stock ?? 0) > 0 ? '#ec4899' : '#999', borderRadius: '0', padding: '12px', cursor: (product.stock ?? 0) > 0 ? 'pointer' : 'not-allowed',
-                              fontSize: '12px', fontWeight: '600', display: 'block', textAlign: 'center', textDecoration: 'none',
-                              letterSpacing: '1px', textTransform: 'uppercase', transition: 'all 0.3s'
-                            }}
-                            onMouseEnter={(e) => {
-                              if ((product.stock ?? 0) > 0) {
-                                e.currentTarget.style.background = '#ec4899';
-                                e.currentTarget.style.color = 'white';
-                              }
-                            }}
-                            onMouseLeave={(e) => {
-                              if ((product.stock ?? 0) > 0) {
-                                e.currentTarget.style.background = 'transparent';
-                                e.currentTarget.style.color = '#ec4899';
-                              }
-                            }}>
-                              Voir les détails
-                            </Link>
+                            {/* Bouton panier */}
+                            <AddToCartButton product={product} outline />
                           </div>
                         </div>
                       );
