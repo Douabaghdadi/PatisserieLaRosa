@@ -260,7 +260,8 @@ function OrdersContent() {
       order._id.toLowerCase().includes(search.toLowerCase()) ||
       order.user?.name.toLowerCase().includes(search.toLowerCase()) ||
       order.user?.email.toLowerCase().includes(search.toLowerCase()) ||
-      order.shippingAddress?.fullName.toLowerCase().includes(search.toLowerCase());
+      order.shippingAddress?.fullName.toLowerCase().includes(search.toLowerCase()) ||
+      order.shippingAddress?.phone?.includes(search.trim());
     const matchStatus = !filterStatus || order.status === filterStatus;
     const matchPayment = !filterPayment || order.paymentMethod === filterPayment;
     const matchDate = !selectedDate || new Date(order.createdAt).toDateString() === selectedDate.toDateString();
@@ -447,7 +448,7 @@ function OrdersContent() {
                             <tr key={order._id}>
                               <td><span style={{ fontWeight: 700, color: "#d946a6" }}>#{order._id.slice(-8).toUpperCase()}</span></td>
                               <td>
-                                <div><div className="font-weight-bold">{order.user?.name || "N/A"}</div><small className="text-muted">{order.user?.email || "N/A"}</small></div>
+                                <div><div className="font-weight-bold">{order.user?.name || order.shippingAddress?.fullName}</div><small className="text-muted">{order.user?.email || "Sans compte"}</small></div>
                               </td>
                               <td>
                                 <div>{new Date(order.createdAt).toLocaleDateString('fr-FR')}<br /><small className="text-muted">{new Date(order.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</small></div>
@@ -643,11 +644,11 @@ function OrdersContent() {
                     <div className="info-section-title"><i className="mdi mdi-account"></i> Informations Client</div>
                     <div className="info-row">
                       <span className="info-label">Nom:</span>
-                      <span className="info-value">{selectedOrder.user?.name || "N/A"}</span>
+                      <span className="info-value">{selectedOrder.user?.name || selectedOrder.shippingAddress?.fullName}</span>
                     </div>
                     <div className="info-row">
                       <span className="info-label">Email:</span>
-                      <span className="info-value">{selectedOrder.user?.email || "N/A"}</span>
+                      <span className="info-value">{selectedOrder.user?.email || "Sans compte"}</span>
                     </div>
                     <div className="info-row">
                       <span className="info-label">Téléphone:</span>
@@ -887,8 +888,8 @@ function OrdersContent() {
                               <div class="info-grid">
                                 <div class="info-box">
                                   <div class="section-title">Informations Client</div>
-                                  <div style="margin-bottom: 8px;"><div class="info-label">Nom</div><div class="info-value">${escapeHtml(selectedOrder.user?.name || 'N/A')}</div></div>
-                                  <div style="margin-bottom: 8px;"><div class="info-label">Email</div><div class="info-value">${escapeHtml(selectedOrder.user?.email || 'N/A')}</div></div>
+                                  <div style="margin-bottom: 8px;"><div class="info-label">Nom</div><div class="info-value">${escapeHtml(selectedOrder.user?.name || selectedOrder.shippingAddress?.fullName)}</div></div>
+                                  <div style="margin-bottom: 8px;"><div class="info-label">Email</div><div class="info-value">${escapeHtml(selectedOrder.user?.email || 'Sans compte')}</div></div>
                                   <div><div class="info-label">Téléphone</div><div class="info-value">${escapeHtml(selectedOrder.shippingAddress?.phone || 'N/A')}</div></div>
                                 </div>
                                 <div class="info-box">

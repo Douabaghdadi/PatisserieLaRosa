@@ -18,6 +18,7 @@ const healthRoutes = require('./routes/health');
 require('dotenv').config();
 
 const app = express();
+app.set('trust proxy', 1); // Derrière nginx : req.ip est l'adresse du client
 const PORT = process.env.PORT || 5000;
 
 // Connexion MongoDB Atlas

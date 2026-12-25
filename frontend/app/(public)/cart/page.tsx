@@ -36,24 +36,23 @@ export default function CartPage() {
           <div className="row g-4">
             <div className="col-lg-8">
               {cart.map(item => (
-                <div key={item.key} style={{ ...card, display: 'flex', gap: '16px', marginBottom: '14px' }}>
+                <div key={item._id} style={{ ...card, display: 'flex', gap: '16px', marginBottom: '14px' }}>
                   <Link href={`/product/${item._id}`} style={{ flexShrink: 0 }}>
                     <img src={getImageUrl(item.image)} alt={item.name} style={{ width: '92px', height: '92px', borderRadius: '12px', objectFit: 'cover' }} />
                   </Link>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
                       <Link href={`/product/${item._id}`} style={{ fontSize: '16px', fontWeight: 600, color: '#1e293b', textDecoration: 'none' }}>{item.name}</Link>
-                      <button type="button" onClick={() => removeFromCart(item.key)} aria-label={`Retirer ${item.name}`} style={{ border: 'none', background: 'none', color: '#dc2626', cursor: 'pointer', alignSelf: 'flex-start' }}>
+                      <button type="button" onClick={() => removeFromCart(item._id)} aria-label={`Retirer ${item.name}`} style={{ border: 'none', background: 'none', color: '#dc2626', cursor: 'pointer', alignSelf: 'flex-start' }}>
                         <i className="fas fa-trash-alt"></i>
                       </button>
                     </div>
-                    {item.flavor && <div style={{ fontSize: '13px', color: '#64748b' }}>Goût : {item.flavor}</div>}
                     <div style={{ fontSize: '13px', color: '#64748b', marginBottom: '10px' }}>{formatPrice(item.price)} l&apos;unité</div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
                       <QuantitySelector
                         value={item.quantity}
-                        max={getMaxQuantity(cart, item._id, item.key, item.stock)}
-                        onChange={quantity => updateQuantity(item.key, quantity)}
+                        max={getMaxQuantity(item.stock)}
+                        onChange={quantity => updateQuantity(item._id, quantity)}
                       />
                       <strong style={{ fontSize: '17px', color: '#db2777' }}>{formatPrice(item.price * item.quantity)}</strong>
                     </div>

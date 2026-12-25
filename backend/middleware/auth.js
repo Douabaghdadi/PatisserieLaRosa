@@ -23,6 +23,10 @@ const protect = async (req, res, next) => {
   }
 };
 
+// Laisse passer les visiteurs sans token ; un token présent doit être valide
+const optionalAuth = (req, res, next) =>
+  req.header('Authorization') ? protect(req, res, next) : next();
+
 const admin = (req, res, next) => {
   if (req.user && req.user.role === 'admin') {
     next();
@@ -31,4 +35,4 @@ const admin = (req, res, next) => {
   }
 };
 
-module.exports = { protect, admin };
+module.exports = { protect, optionalAuth, admin };

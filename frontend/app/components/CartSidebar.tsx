@@ -52,20 +52,19 @@ export default function CartSidebar() {
             </div>
           ) : (
             cart.map(item => (
-              <div key={item.key} style={{ display: 'flex', gap: '12px', padding: '12px', marginBottom: '10px', background: 'white', borderRadius: '14px', border: '1px solid #fce7f3' }}>
+              <div key={item._id} style={{ display: 'flex', gap: '12px', padding: '12px', marginBottom: '10px', background: 'white', borderRadius: '14px', border: '1px solid #fce7f3' }}>
                 <img src={getImageUrl(item.image)} alt={item.name} style={{ width: '72px', height: '72px', borderRadius: '10px', objectFit: 'cover', flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: '14px', fontWeight: 600, color: '#1e293b', lineHeight: 1.3 }}>{item.name}</div>
-                  {item.flavor && <div style={{ fontSize: '12px', color: '#64748b' }}>Goût : {item.flavor}</div>}
                   <div style={{ fontSize: '14px', fontWeight: 700, color: '#db2777', margin: '4px 0 8px' }}>{formatPrice(item.price)}</div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <QuantitySelector
                       size={26}
                       value={item.quantity}
-                      max={getMaxQuantity(cart, item._id, item.key, item.stock)}
-                      onChange={quantity => updateQuantity(item.key, quantity)}
+                      max={getMaxQuantity(item.stock)}
+                      onChange={quantity => updateQuantity(item._id, quantity)}
                     />
-                    <button type="button" onClick={() => removeFromCart(item.key)} aria-label={`Retirer ${item.name}`} style={{ width: '32px', height: '32px', borderRadius: '8px', border: 'none', background: '#fee2e2', color: '#dc2626', cursor: 'pointer' }}>
+                    <button type="button" onClick={() => removeFromCart(item._id)} aria-label={`Retirer ${item.name}`} style={{ width: '32px', height: '32px', borderRadius: '8px', border: 'none', background: '#fee2e2', color: '#dc2626', cursor: 'pointer' }}>
                       <i className="fas fa-trash-alt" style={{ fontSize: '12px' }}></i>
                     </button>
                   </div>

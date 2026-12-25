@@ -683,6 +683,32 @@ export default function Header() {
                     >
                       {user.role === 'admin' ? 'Administration' : 'Mon Compte'}
                     </Link>
+
+                    {user.role !== 'admin' && (
+                    <Link
+                      href="/client/orders"
+                      onClick={() => setShowUserMenu(false)}
+                      style={{
+                        display: 'block',
+                        padding: '12px 20px',
+                        color: '#1a1a1a',
+                        fontSize: '13px',
+                        textDecoration: 'none',
+                        borderBottom: '1px solid #f5f5f5',
+                        transition: 'all 0.2s'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = '#fafafa';
+                        e.currentTarget.style.color = '#ec4899';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'white';
+                        e.currentTarget.style.color = '#1a1a1a';
+                      }}
+                    >
+                      Mes commandes
+                    </Link>
+                    )}
                     
                     <button
                       onClick={() => {
@@ -1709,6 +1735,33 @@ export default function Header() {
               >
                 <i className="fas fa-user" style={{ fontSize: '18px', width: '20px' }}></i>
                 Mon Compte
+              </Link>
+              <Link 
+                href="/client/orders" 
+                onClick={() => setShowMobileMenu(false)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '15px',
+                  padding: '15px 10px',
+                  color: '#1a1a1a',
+                  fontSize: '16px',
+                  fontWeight: '500',
+                  textDecoration: 'none',
+                  borderRadius: '8px',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = '#fdf2f8';
+                  e.currentTarget.style.color = '#ec4899';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'transparent';
+                  e.currentTarget.style.color = '#1a1a1a';
+                }}
+              >
+                <i className="fas fa-list-alt" style={{ fontSize: '18px', width: '20px' }}></i>
+                Mes commandes
               </Link>
               <button
                 onClick={() => {

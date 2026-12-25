@@ -1,15 +1,15 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 import { API_URL } from '@/lib/api';
-import { CartItem, CartProduct, getCartKey, getMaxQuantity, getUnitPrice, readCart, reconcileCart } from '@/lib/cart';
+import { CartItem, CartProduct, getMaxQuantity, getUnitPrice, readCart, reconcileCart } from '@/lib/cart';
 
 interface CartContextType {
   cart: CartItem[];
   ready: boolean; // false tant que le panier n'est pas lu depuis le navigateur
   cartCount: number;
-  addToCart: (product: CartProduct, quantity?: number, flavor?: string) => void;
-  removeFromCart: (key: string) => void;
-  updateQuantity: (key: string, quantity: number) => void;
+  addToCart: (product: CartProduct, quantity?: number) => void;
+  removeFromCart: (productId: string) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   refreshCart: () => Promise<string[]>;
   showCartSidebar: boolean;
@@ -33,40 +33,37 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (ready) localStorage.setItem('cart', JSON.stringify(cart));
   }, [cart, ready]);
 
-  const addToCart = (product: CartProduct, quantity = 1, flavor?: string) => {
-    const key = getCartKey(product._id, flavor);
+  const addToCart = (product: CartProduct, quantity = 1) => {
     const stock = product.stock ?? 0;
     setCart(prev => {
-      const existing = prev.find(item => item.key === key);
-      const max = getMaxQuantity(prev, product._id, key, stock);
+      const existing = prev.find(item => item._id === product._id);
+      const max = getMaxQuantity(stock);
       const newQuantity = Math.min((existing?.quantity ?? 0) + quantity, max);
       if (newQuantity <= 0) return prev;
       const item: CartItem = {
-        key,
         _id: product._id,
         name: product.name,
         price: getUnitPrice(product),
         image: product.image,
         stock,
-        flavor,
         quantity: newQuantity
       };
-      return existing ? prev.map(i => (i.key === key ? item : i)) : [...prev, item];
+      return existing ? prev.map(i => (i._id === item._id ? item : i)) : [...prev, item];
     });
     setShowCartSidebar(true);
   };
 
-  const removeFromCart = (key: string) => setCart(prev => prev.filter(item => item.key !== key));
+  const removeFromCart = (productId: string) => setCart(prev => prev.filter(item => item._id !== productId));
 
-  const updateQuantity = (key: string, quantity: number) => {
+  const updateQuantity = (productId: string, quantity: number) => {
     if (quantity <= 0) {
-      removeFromCart(key);
+      removeFromCart(productId);
       return;
     }
     setCart(prev =>
       prev.map(item =>
-        item.key === key
-          ? { ...item, quantity: Math.min(quantity, getMaxQuantity(prev, item._id, key, item.stock)) }
+        item._id === productId
+          ? { ...item, quantity: Math.min(quantity, getMaxQuantity(item.stock)) }
           : item
       )
     );

@@ -1,11 +1,11 @@
 const mongoose = require('mongoose');
 
 const orderSchema = new mongoose.Schema({
-  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // Absent pour une commande sans compte
   items: [{
     product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
     name: { type: String }, // Copie du nom, au cas où le produit serait supprimé
-    flavor: { type: String },
+    flavor: { type: String }, // Seulement pour d'anciennes commandes
     quantity: { type: Number, required: true, min: 1 },
     price: { type: Number, required: true }
   }],

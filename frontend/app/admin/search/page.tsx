@@ -19,7 +19,8 @@ interface Order {
   _id: string;
   orderNumber: string;
   user?: { name: string; email: string };
-  total: number;
+  totalAmount: number;
+  shippingAddress?: { fullName?: string; phone?: string };
   status: string;
   createdAt: string;
 }
@@ -92,7 +93,9 @@ function SearchContent() {
           return displayId?.includes(cleanQuery) ||
             o._id?.toLowerCase().includes(cleanQuery) ||
             o.user?.name?.toLowerCase().includes(cleanQuery) ||
-            o.user?.email?.toLowerCase().includes(cleanQuery);
+            o.user?.email?.toLowerCase().includes(cleanQuery) ||
+            o.shippingAddress?.fullName?.toLowerCase().includes(cleanQuery) ||
+            o.shippingAddress?.phone?.includes(cleanQuery);
         }));
       }
 
@@ -313,10 +316,10 @@ function SearchContent() {
                             <tr key={order._id}>
                               <td>#{order._id.slice(-8).toUpperCase()}</td>
                               <td>
-                                <div>{order.user?.name || "Invité"}</div>
-                                <small className="text-muted">{order.user?.email}</small>
+                                <div>{order.user?.name || order.shippingAddress?.fullName || "Invité"}</div>
+                                <small className="text-muted">{order.user?.email || "Sans compte"}</small>
                               </td>
-                              <td>{order.total?.toFixed(2)} TND</td>
+                              <td>{order.totalAmount?.toFixed(3)} TND</td>
                               <td>{getStatusBadge(order.status, "order")}</td>
                               <td>{new Date(order.createdAt).toLocaleDateString("fr-FR")}</td>
                               <td>

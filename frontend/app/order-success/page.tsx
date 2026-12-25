@@ -14,6 +14,7 @@ function OrderSuccessContent() {
   const orderRef = searchParams.get("ref") || "";
   const [order, setOrder] = useState<DeliveryNoteOrder | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isGuest, setIsGuest] = useState(false);
 
   useEffect(() => {
     const orderId = searchParams.get("id");
@@ -22,8 +23,22 @@ function OrderSuccessContent() {
       return;
     }
     
-    if (orderId) {
-      const token = localStorage.getItem("token");
+    const token = localStorage.getItem("token");
+    setIsGuest(!token);
+
+    // Gardée par la page de commande : un invité ne peut pas la relire depuis le serveur
+    try {
+      const lastOrder = JSON.parse(sessionStorage.getItem("lastOrder") ?? "null");
+      if (lastOrder && lastOrder._id === orderId) {
+        setOrder(lastOrder);
+        setIsLoading(false);
+        return;
+      }
+    } catch {
+      // Données illisibles : on passe par le serveur
+    }
+
+    if (orderId && token) {
       fetch(`${API_URL}/orders/${orderId}`, {
         headers: { Authorization: `Bearer ${token}` }
       })
@@ -98,7 +113,7 @@ function OrderSuccessContent() {
                     </span>
                   </div>
                   <p style={{ fontSize: "12px", color: "#6b7280", margin: 0, lineHeight: "1.5" }}>
-                    Statut visible dans « Mes commandes »
+                    {isGuest ? 'Conservez votre référence de commande' : 'Statut visible dans « Mes commandes »'}
                   </p>
                 </div>
               </div>
@@ -114,10 +129,10 @@ function OrderSuccessContent() {
               Télécharger bon de livraison
             </button>}
             <Link 
-              href="/client/orders" 
+              href={isGuest ? '/register' : '/client/orders'}
               style={{ padding: "12px 28px", background: "linear-gradient(135deg, #ec4899 0%, #db2777 100%)", color: "white", textDecoration: "none", borderRadius: "10px", fontSize: "14px", fontWeight: "700", boxShadow: "0 6px 18px rgba(236,72,153,0.25)", display: "inline-block", border: "none", cursor: "pointer" }}
             >
-              Voir mes commandes
+              {isGuest ? 'Créer un compte' : 'Voir mes commandes'}
             </Link>
             <Link 
               href="/" 

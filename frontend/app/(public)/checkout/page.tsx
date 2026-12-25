@@ -26,29 +26,27 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { cart, ready, clearCart, refreshCart } = useCart();
   const [form, setForm] = useState<FormData>({ fullName: '', phone: '', address: '', city: '', postalCode: '' });
-  const [authorized, setAuthorized] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [notices, setNotices] = useState<string[]>([]);
 
   useEffect(() => {
     if (!localStorage.getItem('token')) {
-      setLoginRedirect('/checkout');
-      router.replace('/login');
+      setIsGuest(true);
       return;
     }
-    setAuthorized(true);
     try {
       const user = JSON.parse(localStorage.getItem('user') ?? 'null');
       if (user?.name) setForm(prev => ({ ...prev, fullName: prev.fullName || user.name }));
     } catch {
       // Pas de pré-remplissage si les données sont invalides
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
-    if (ready && authorized) refreshCart().then(setNotices);
-  }, [ready, authorized, refreshCart]);
+    if (ready) refreshCart().then(setNotices);
+  }, [ready, refreshCart]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,11 +55,12 @@ export default function CheckoutPage() {
     setError('');
     setNotices([]);
     try {
+      const token = localStorage.getItem('token');
       const res = await fetch(`${API_URL}/orders`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` },
+        headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) },
         body: JSON.stringify({
-          items: cart.map(item => ({ product: item._id, quantity: item.quantity, flavor: item.flavor })),
+          items: cart.map(item => ({ product: item._id, quantity: item.quantity })),
           shippingAddress: form,
           expectedTotal: getOrderTotal(cart)
         })
@@ -70,6 +69,7 @@ export default function CheckoutPage() {
 
       if (res.ok) {
         // submitting reste à true : évite d'afficher "panier vide" pendant la redirection
+        sessionStorage.setItem('lastOrder', JSON.stringify(data));
         clearCart();
         router.push(`/order-success?id=${data._id}&ref=${data._id.slice(-8).toUpperCase()}`);
         return;
@@ -77,19 +77,19 @@ export default function CheckoutPage() {
       if (res.status === 401) {
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        setLoginRedirect('/checkout');
-        router.replace('/login');
-        return;
+        setIsGuest(true);
+        setError('Votre session a expiré. Reconnectez-vous, ou confirmez à nouveau pour commander sans compte.');
+      } else {
+        setError(data.error || 'Impossible de passer la commande');
       }
-      setError(data.error || 'Impossible de passer la commande');
       if (res.status === 409) setNotices(await refreshCart());
     } catch {
-      setError('Problème de connexion. Vérifiez « Mes commandes » avant de réessayer.');
+      setError('Problème de connexion. La commande a peut-être été enregistrée : contactez-nous avant de réessayer.');
     }
     setSubmitting(false);
   };
 
-  if (!ready || !authorized || (submitting && cart.length === 0)) {
+  if (!ready || (submitting && cart.length === 0)) {
     return (
       <div style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div className="spinner-border" style={{ color: '#ec4899' }} role="status"><span className="visually-hidden">Chargement...</span></div>
@@ -111,6 +111,15 @@ export default function CheckoutPage() {
         ) : (
           <form onSubmit={handleSubmit} className="row g-4">
             <div className="col-lg-7">
+              {isGuest && (
+                <div style={{ ...card, padding: '16px 24px', marginBottom: '20px', fontSize: '14px', color: '#475569' }}>
+                  Vous commandez sans compte.{' '}
+                  <Link href="/login" onClick={() => setLoginRedirect('/checkout')} style={{ color: '#db2777', fontWeight: 700 }}>Connectez-vous</Link>
+                  {' '}ou{' '}
+                  <Link href="/register" onClick={() => setLoginRedirect('/checkout')} style={{ color: '#db2777', fontWeight: 700 }}>créez un compte</Link>
+                  {' '}pour suivre cette commande dans « Mes commandes ».
+                </div>
+              )}
               <div style={{ ...card, marginBottom: '20px' }}>
                 <h2 style={sectionTitle}>Adresse de livraison</h2>
                 <div className="row g-3">
@@ -148,11 +157,10 @@ export default function CheckoutPage() {
               <div style={card}>
                 <h2 style={sectionTitle}>Votre commande</h2>
                 {cart.map(item => (
-                  <div key={item.key} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+                  <div key={item._id} style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
                     <img src={getImageUrl(item.image)} alt="" style={{ width: '52px', height: '52px', borderRadius: '10px', objectFit: 'cover' }} />
                     <div style={{ flex: 1, minWidth: 0, fontSize: '14px', color: '#1e293b' }}>
                       {item.name} × {item.quantity}
-                      {item.flavor && <div style={{ fontSize: '12px', color: '#64748b' }}>Goût : {item.flavor}</div>}
                     </div>
                     <strong style={{ fontSize: '14px', whiteSpace: 'nowrap' }}>{formatPrice(item.price * item.quantity)}</strong>
                   </div>

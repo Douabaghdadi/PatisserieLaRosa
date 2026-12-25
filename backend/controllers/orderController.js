@@ -57,21 +57,16 @@ const buildItems = async (rawItems) => {
     }
   }
 
-  const products = await Product.find({ _id: { $in: rawItems.map(item => item.product) } }).populate('flavors');
+  const products = await Product.find({ _id: { $in: rawItems.map(item => item.product) } });
   const byId = new Map(products.map(product => [product.id, product]));
 
-  return rawItems.map(({ product: productId, quantity, flavor }) => {
+  return rawItems.map(({ product: productId, quantity }) => {
     const product = byId.get(productId);
     if (!product) throw new OrderError(409, 'Un produit de votre panier n\'est plus disponible');
 
-    const flavorNames = product.flavors.map(f => f.name);
-    if (flavorNames.length > 0 && !flavorNames.includes(flavor)) {
-      throw new OrderError(409, `Veuillez choisir un goût disponible pour « ${product.name} »`);
-    }
     return {
       product: product._id,
       name: product.name,
-      flavor: flavorNames.length > 0 ? flavor : undefined,
       quantity,
       price: getUnitPrice(product)
     };
@@ -120,7 +115,7 @@ exports.createOrder = async (req, res) => {
     let order;
     try {
       order = await Order.create({
-        user: req.user._id,
+        user: req.user?._id,
         items,
         shippingCost: SHIPPING_COST,
         totalAmount,
